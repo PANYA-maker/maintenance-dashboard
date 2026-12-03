@@ -579,17 +579,35 @@
 
             </div>
         </div>
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">ช่วงวันที่เลือก</label><div class="grid grid-cols-2 gap-2"><input type="date" id="main-start-date"><input type="date" id="main-end-date"></div></div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">เครื่องจักร</label><select id="main-filter-mc"><option value="">ทั้งหมด</option></select></div>
-                <div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Station</label><select id="main-filter-station-col"><option value="">ทั้งหมด</option></select></div>
-                <div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Station Waste</label><select id="main-filter-station"><option value="">ทั้งหมด</option></select></div>
-                <div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">กะ (Shift)</label><select id="main-filter-shift"><option value="">ทั้งหมด</option></select></div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-4 min-w-0 space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">ช่วงวันที่เลือก</label>
+                    <div class="grid grid-cols-2 gap-2"><input type="date" id="main-start-date"><input type="date" id="main-end-date"></div>
+                </div>
+                <div class="lg:col-span-2 min-w-0 space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">เครื่องจักร</label>
+                    <select id="main-filter-mc"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="lg:col-span-2 min-w-0 space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Station</label>
+                    <select id="main-filter-station-col"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="lg:col-span-2 min-w-0 space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Station Waste</label>
+                    <select id="main-filter-station"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="lg:col-span-2 min-w-0 space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">กะ (Shift)</label>
+                    <select id="main-filter-shift"><option value="">ทั้งหมด</option></select>
+                </div>
             </div>
-            <div class="grid grid-cols-3 gap-3">
-                <div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">ปัจจัยหลัก</label><select id="main-filter-factor"><option value="">ทั้งหมด</option></select></div>
-                <div class="space-y-1">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-3 min-w-0 space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">ปัจจัยหลัก</label>
+                    <select id="main-filter-factor"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="lg:col-span-5 min-w-0 space-y-1">
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">ค้นหา (ปัญหา / พนักงาน)</label>
                     <div class="multi-select-container">
                         <div id="main-problem-chips" class="flex flex-wrap gap-1 mb-1"></div>
@@ -597,7 +615,7 @@
                         <div id="main-problem-dropdown" class="multi-select-dropdown"></div>
                     </div>
                 </div>
-                <div class="space-y-1">
+                <div class="lg:col-span-4 min-w-0 space-y-1">
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">สีเส้นกราฟแนวโน้ม</label>
                     <div class="flex items-center gap-2">
                         <input type="color" id="main-chart-color" value="#2563eb" class="h-[42px] w-12 p-1 cursor-pointer rounded-xl border border-slate-200">
