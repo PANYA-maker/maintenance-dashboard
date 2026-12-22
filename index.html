@@ -81,6 +81,7 @@
     <input type="hidden" id="op-list-url" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vTEWJBexIrRVqcUdPv1aaItK01j26da9wZRyT0ikwsY3gZL0avHTpTXP2l6aJevORqIS3Ma-JWgFAow/pub?gid=593156373&single=true&output=csv">
     <input type="hidden" id="shortage-url" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vSy97LEb-PH8UXCAWaiPdDv3BE970CEy9Mr-nismfgc_Up7vpudvzgP12dQvOzDcomB6X9cAKCTSVgb/pub?gid=1799697899&single=true&output=csv">
     <input type="hidden" id="speed-url" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vRpcfsLHJyxdCjLpBauiSomTDqTIRPbmW75bSVEsYpWjw5ObdlTBQg3B3zDbpmk-Ohu4XrrnyYnLtmC/pub?gid=243648935&single=true&output=csv">
+    <input type="hidden" id="shortage-target-url" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vSy97LEb-PH8UXCAWaiPdDv3BE970CEy9Mr-nismfgc_Up7vpudvzgP12dQvOzDcomB6X9cAKCTSVgb/pub?gid=1718591830&single=true&output=csv">
 
     <div class="max-w-7xl mx-auto mb-8 flex flex-wrap bg-white p-2 rounded-2xl shadow-sm gap-2">
         <button onclick="switchPage('executive')" id="btn-executive" class="nav-btn active flex-1 py-4 text-xs sm:text-sm uppercase tracking-wider">👑 ภาพรวมทั้งหมด</button>
@@ -300,7 +301,7 @@
                         <p id="exec-shortage-percent" class="text-2xl font-black text-slate-800">0.00%</p>
                     </div>
                     <div class="text-right">
-                        <p class="text-[10px] text-slate-400 font-bold">Target: 15.00%</p>
+                        <p id="exec-shortage-target" class="text-[10px] text-slate-400 font-bold">Target: 15.00%</p>
                         <p id="exec-shortage-diff" class="text-xs font-black text-emerald-600">Diff: 0.00%</p>
                     </div>
                 </div>
@@ -766,6 +767,71 @@
                 </div>
             </div>
         </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="shortage-card-stopped" onclick="toggleShortageSpecialFilter('stopped')" class="card-stat border-amber-500 cursor-pointer transition-all hover:shadow-md space-y-2" title="คลิกเพื่อกรองทั้งหน้าเฉพาะออเดอร์ที่จอดเครื่อง">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">🛑</span>
+                        <span class="text-xs font-black text-slate-800 uppercase tracking-wider">ออเดอร์จอดเครื่อง (คิดเฉพาะออเดอร์จอดเครื่อง)</span>
+                    </div>
+                    <span id="shortage-stopped-badge" class="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">คลิกเพื่อกรองทั้งหน้า 🔍</span>
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">%ขาดจำนวน (จอดเครื่อง)</p>
+                        <p id="shortage-stopped-percent" class="text-3xl font-black text-amber-600">0.00%</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Target / Diff</p>
+                        <div class="flex flex-col items-end">
+                            <span id="shortage-stopped-target" class="text-xs font-bold text-slate-500 italic">Target: -</span>
+                            <span id="shortage-stopped-diff" class="text-sm font-black text-slate-400">Diff: -</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-1.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                    <span class="text-slate-500">ขาด / จอดเครื่องทั้งหมด: <b id="shortage-stopped-counts" class="text-slate-800">0 / 0 ออเดอร์</b></span>
+                    <span class="text-[11px] font-bold text-slate-500">สัดส่วน: <span id="shortage-stopped-share" class="text-amber-600">0.0%</span></span>
+                </div>
+            </div>
+
+            <div id="shortage-card-over25" onclick="toggleShortageSpecialFilter('over25')" class="card-stat border-purple-500 cursor-pointer transition-all hover:shadow-md space-y-2" title="คลิกเพื่อกรองทั้งหน้าเฉพาะออเดอร์ที่เวลาผลิตเกิน 25 นาที">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">⏱️</span>
+                        <span class="text-xs font-black text-slate-800 uppercase tracking-wider">ออเดอร์เวลาผลิตเกิน 25 นาที (คิดเฉพาะ > 25 นาที)</span>
+                    </div>
+                    <span id="shortage-over25-badge" class="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">คลิกเพื่อกรองทั้งหน้า 🔍</span>
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">%ขาดจำนวน (เวลาผลิต > 25 นาที)</p>
+                        <p id="shortage-over25-percent" class="text-3xl font-black text-purple-600">0.00%</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Target / Diff</p>
+                        <div class="flex flex-col items-end">
+                            <span id="shortage-over25-target" class="text-xs font-bold text-slate-500 italic">Target: -</span>
+                            <span id="shortage-over25-diff" class="text-sm font-black text-slate-400">Diff: -</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-1.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                    <span class="text-slate-500">ขาด / เกิน 25 นาทีทั้งหมด: <b id="shortage-over25-counts" class="text-slate-800">0 / 0 ออเดอร์</b></span>
+                    <span class="text-[11px] font-bold text-slate-500">สัดส่วน: <span id="shortage-over25-share" class="text-purple-600">0.0%</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div id="shortage-special-filter-banner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs font-bold text-indigo-800">
+                <span id="shortage-special-filter-text">กำลังกรองข้อมูลเฉพาะกลุ่ม</span>
+            </div>
+            <button type="button" onclick="toggleShortageSpecialFilter('')" class="px-3 py-1.5 bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-colors">
+                ✕ แสดงออเดอร์ทั้งหมด
+            </button>
+        </div>
         
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
@@ -925,7 +991,7 @@
                             <th class="p-5 bg-slate-50/50">รหัสสินค้า</th>
                             <th class="p-5">เครื่องจักร/Station</th>
                             <th class="p-5">สาเหตุ/จำนวนแผ่นขาด/แผ่นเกิน/มูลค่า</th>
-                            <th class="p-5">สถานะหยุดเครื่อง/ลักษณะออเดอร์/Repair Work</th>
+                            <th class="p-5">สถานะหยุดเครื่อง/เวลาผลิต/ลักษณะออเดอร์/Repair Work</th>
                         </tr>
                     </thead>
                     <tbody id="shortage-table-body" class="text-xs text-slate-600"></tbody>
@@ -1263,6 +1329,8 @@
         let shortageAllGroupOptions = [];
         let mainSelectedProblems = new Set();
         let mainAllProblemOptions = [];
+        let shortageMonthlyTargets = new Map();
+        let shortageSpecialFilter = '';
         
         const colorPalette = ['#2563eb', '#f43f5e', '#f59e0b', '#10b981', '#8b5cf6', '#ec4899', '#64748b'];
         
@@ -1434,18 +1502,24 @@
         async function syncData() {
             document.getElementById('loading').style.display = 'flex';
             try {
-                const [resD, resN, resOp, resS, resSp] = await Promise.all([ 
+                const shortageTargetUrl = document.getElementById('shortage-target-url')?.value || '';
+                const targetPromise = shortageTargetUrl
+                    ? fetch(`${shortageTargetUrl}&t=${Date.now()}`).then(r => r.ok ? r.text() : '').catch(() => '')
+                    : Promise.resolve('');
+                const [resD, resN, resOp, resS, resSp, textStTarget] = await Promise.all([ 
                     fetch(`${document.getElementById('sheet-url').value}&t=${Date.now()}`), 
                     fetch(`${document.getElementById('ncp-url').value}&t=${Date.now()}`), 
                     fetch(`${document.getElementById('op-list-url').value}&t=${Date.now()}`),
                     fetch(`${document.getElementById('shortage-url').value}&t=${Date.now()}`),
-                    fetch(`${document.getElementById('speed-url').value}&t=${Date.now()}`)
+                    fetch(`${document.getElementById('speed-url').value}&t=${Date.now()}`),
+                    targetPromise
                 ]);
                 if (!resD.ok || !resN.ok || !resOp.ok || !resS.ok || !resSp.ok) throw new Error("Sync failed");
                 const [textD, textN, textOp, textS, textSp] = await Promise.all([resD.text(), resN.text(), resOp.text(), resS.text(), resSp.text()]);
                 parseMasterOpList(textOp);
                 parseDowntime(textD);
                 parseNCP(textN);
+                parseShortageMonthlyTargets(textStTarget);
                 parseShortage(textS);
                 parseSpeed(textSp);
                 initFilters(); 
@@ -1537,6 +1611,115 @@
             }).filter(d => d); 
         }
 
+        function parseOptionalNum(v) {
+            if (v === undefined || v === null) return null;
+            const s = v.toString().trim().replace(/%/g, '').replace(/,/g, '');
+            if (!s || s === '-') return null;
+            const n = parseFloat(s);
+            return isNaN(n) ? null : n;
+        }
+
+        function parseMonthKey(raw) {
+            if (!raw) return '';
+            const s = raw.toString().trim();
+            let year = '', month = 0;
+            if (s.includes('-')) {
+                const p = s.split('-').map(x => x.trim());
+                if (p.length >= 2) {
+                    if (p[0].length === 4) {
+                        year = fixYear(p[0]);
+                        month = parseInt(p[1], 10);
+                    } else if (p.length === 2) {
+                        month = parseInt(p[0], 10);
+                        year = fixYear(p[1]);
+                    } else if (p.length >= 3) {
+                        month = parseInt(p[1], 10);
+                        year = fixYear(p[2]);
+                    }
+                }
+            } else if (s.includes('/')) {
+                const p = s.split('/').map(x => x.trim());
+                if (p.length === 2) {
+                    if (p[0].length === 4) {
+                        year = fixYear(p[0]);
+                        month = parseInt(p[1], 10);
+                    } else {
+                        month = parseInt(p[0], 10);
+                        year = fixYear(p[1]);
+                    }
+                } else if (p.length >= 3) {
+                    if (p[0].length === 4) {
+                        year = fixYear(p[0]);
+                        month = parseInt(p[1], 10);
+                    } else {
+                        month = parseInt(p[1], 10);
+                        year = fixYear(p[2]);
+                    }
+                }
+            }
+            const yNum = parseInt(year, 10);
+            if (!yNum || isNaN(yNum) || !month || isNaN(month) || month < 1 || month > 12) return '';
+            return `${yNum}-${String(month).padStart(2, '0')}`;
+        }
+
+        function parseShortageMonthlyTargets(text) {
+            shortageMonthlyTargets.clear();
+            if (!text) return;
+            const rows = parseCSVText(text);
+            rows.slice(1).forEach(c => {
+                if (!c || c.length < 1) return;
+                const cl = (v) => v ? v.trim().replace(/^"+|"+$/g, '') : '';
+                const ym = parseMonthKey(cl(c[0]));
+                if (!ym) return;
+                shortageMonthlyTargets.set(ym, {
+                    overall: parseOptionalNum(cl(c[1])),
+                    stopped: parseOptionalNum(cl(c[2])),
+                    over25: parseOptionalNum(cl(c[3]))
+                });
+            });
+        }
+
+        function getWeightedTargetFromMonthCounts(monthCountsObj, field, fallback = null, fallbackDateISO = '') {
+            let weightedSum = 0;
+            let weightedCount = 0;
+            const keys = Object.keys(monthCountsObj || {});
+            keys.forEach(ym => {
+                const count = monthCountsObj[ym] || 0;
+                if (count <= 0) return;
+                const entry = shortageMonthlyTargets.get(ym);
+                const val = (entry && entry[field] !== null && entry[field] !== undefined) ? entry[field] : fallback;
+                if (val !== null && val !== undefined) {
+                    weightedSum += val * count;
+                    weightedCount += count;
+                }
+            });
+            if (weightedCount > 0) return weightedSum / weightedCount;
+            if (keys.length === 0 && fallbackDateISO && fallbackDateISO.length >= 7) {
+                const entry = shortageMonthlyTargets.get(fallbackDateISO.slice(0, 7));
+                if (entry && entry[field] !== null && entry[field] !== undefined) return entry[field];
+            }
+            return fallback;
+        }
+
+        function getShortageMonthlyTarget(orders, field, fallback = null, fallbackDateISO = '') {
+            const monthCounts = {};
+            (orders || []).forEach(d => {
+                if (!d.year || !d.month) return;
+                const ym = `${d.year}-${String(d.month).padStart(2, '0')}`;
+                monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+            });
+            return getWeightedTargetFromMonthCounts(monthCounts, field, fallback, fallbackDateISO);
+        }
+
+        function toggleShortageSpecialFilter(mode) {
+            if (!mode || shortageSpecialFilter === mode) {
+                shortageSpecialFilter = '';
+            } else {
+                shortageSpecialFilter = mode;
+            }
+            updateShortageUI();
+        }
+
         function parseShortage(text) {
             const rows = parseCSVText(text);
             shortageData = rows.slice(1).map(c => {
@@ -1565,6 +1748,7 @@
                     repairWork: c[44] ? cl(c[44]) : '',          
                     shift: cl(c[28]),                            
                     station: c[64] ? cl(c[64]) : '',           
+                    prodTimeSec: c[37] ? parseNum(cl(c[37])) : 0,
                     stopStatus: c[53] ? cl(c[53]) : '',        
                     orderPattern: c[54] ? cl(c[54]) : '',      
                     colM: c[12] ? cl(c[12]) : '',              
@@ -1844,6 +2028,7 @@
                 renderShortageGroupOptions('');
                 renderShortageCustOptions('');
                 renderShortageReasonOptions('');
+                shortageSpecialFilter = '';
                 updateShortageUI();
             } else if (page === 'speed') {
                 document.getElementById('speed-start-date').value = f(last7);
@@ -2140,7 +2325,7 @@
             const shortageOrdersList = fShortageBase.filter(d => d.status === 'ขาดจำนวน');
             const shortageOrdersCount = shortageOrdersList.length;
             const shortagePercent = totalOrdersCount > 0 ? (shortageOrdersCount / totalOrdersCount) * 100 : 0;
-            const shortageTarget = 15.00;
+            const shortageTarget = getShortageMonthlyTarget(baseValidOrders, 'overall', 15.00, e || s);
             const shortageDiffPercent = shortagePercent - shortageTarget;
             const isShortagePass = shortagePercent <= shortageTarget;
 
@@ -2350,6 +2535,8 @@
 
             // Pillar 3
             document.getElementById('exec-shortage-percent').textContent = shortagePercent.toFixed(2) + '%';
+            const execShortageTargetEl = document.getElementById('exec-shortage-target');
+            if (execShortageTargetEl) execShortageTargetEl.textContent = `Target: ${shortageTarget.toFixed(2)}%`;
             const shortageDiffEl = document.getElementById('exec-shortage-diff');
             shortageDiffEl.textContent = `Diff: ${shortageDiffPercent > 0 ? '+' : ''}${shortageDiffPercent.toFixed(2)}%`;
             shortageDiffEl.className = `text-xs font-black ${isShortagePass ? 'text-emerald-600' : 'text-rose-500'}`;
@@ -3176,10 +3363,114 @@
                 (!hasSelectedGroups || shortageSelectedGroups.has(d.shortageGroup)) 
             );
 
-            const baseValidOrders = fShortageBase.filter(d => d.status === 'ครบจำนวน' || d.status === 'ขาดจำนวน');
+            // Special Summary Cards (always computed from fShortageBase before special filter toggle)
+            const allBaseValidOrders = fShortageBase.filter(d => d.status === 'ครบจำนวน' || d.status === 'ขาดจำนวน');
+            const allShortageOrders = fShortageBase.filter(d =>
+                d.status === 'ขาดจำนวน' &&
+                (!st || cleanStr(d.station) === cleanStr(st)) &&
+                (!hasSelectedReasons || shortageSelectedReasons.has(d.reason))
+            );
+
+            const stoppedBase = allBaseValidOrders.filter(d => cleanStr(d.stopStatus) === 'จอดเครื่อง');
+            const stoppedShortage = allShortageOrders.filter(d => cleanStr(d.stopStatus) === 'จอดเครื่อง');
+            const stoppedPct = stoppedBase.length > 0 ? (stoppedShortage.length / stoppedBase.length) * 100 : 0;
+            const stoppedShare = allBaseValidOrders.length > 0 ? (stoppedBase.length / allBaseValidOrders.length) * 100 : 0;
+            const stoppedTarget = (!st && !hasSelectedReasons) ? getShortageMonthlyTarget(stoppedBase, 'stopped', null, e || s) : null;
+
+            const stoppedPctEl = document.getElementById('shortage-stopped-percent');
+            if (stoppedPctEl) stoppedPctEl.textContent = stoppedPct.toFixed(2) + '%';
+            const stoppedCountsEl = document.getElementById('shortage-stopped-counts');
+            if (stoppedCountsEl) stoppedCountsEl.textContent = `${stoppedShortage.length.toLocaleString()} / ${stoppedBase.length.toLocaleString()} ออเดอร์`;
+            const stoppedShareEl = document.getElementById('shortage-stopped-share');
+            if (stoppedShareEl) stoppedShareEl.textContent = `${stoppedShare.toFixed(1)}%`;
+            const stoppedTargetEl = document.getElementById('shortage-stopped-target');
+            if (stoppedTargetEl) stoppedTargetEl.textContent = stoppedTarget !== null ? `Target: ${stoppedTarget.toFixed(2)}%` : 'Target: -';
+            const stoppedDiffEl = document.getElementById('shortage-stopped-diff');
+            if (stoppedDiffEl) {
+                if (stoppedTarget !== null) {
+                    const sd = stoppedPct - stoppedTarget;
+                    stoppedDiffEl.textContent = `Diff: ${sd > 0 ? '+' : ''}${sd.toFixed(2)}%`;
+                    stoppedDiffEl.className = `text-sm font-black ${sd > 0 ? 'text-rose-500' : 'text-emerald-500'}`;
+                } else {
+                    stoppedDiffEl.textContent = 'Diff: -';
+                    stoppedDiffEl.className = 'text-sm font-black text-slate-400';
+                }
+            }
+            const stoppedCardEl = document.getElementById('shortage-card-stopped');
+            const stoppedBadgeEl = document.getElementById('shortage-stopped-badge');
+            if (stoppedCardEl && stoppedBadgeEl) {
+                const isStoppedActive = shortageSpecialFilter === 'stopped';
+                stoppedCardEl.classList.toggle('ring-2', isStoppedActive);
+                stoppedCardEl.classList.toggle('ring-amber-500', isStoppedActive);
+                stoppedCardEl.classList.toggle('bg-amber-50/40', isStoppedActive);
+                stoppedBadgeEl.textContent = isStoppedActive ? 'กำลังกรองกลุ่มนี้ ✓' : 'คลิกเพื่อกรองทั้งหน้า 🔍';
+                stoppedBadgeEl.className = isStoppedActive
+                    ? 'text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-white'
+                    : 'text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
+
+            const over25Base = allBaseValidOrders.filter(d => d.prodTimeSec > 1500);
+            const over25Shortage = allShortageOrders.filter(d => d.prodTimeSec > 1500);
+            const over25Pct = over25Base.length > 0 ? (over25Shortage.length / over25Base.length) * 100 : 0;
+            const over25Share = allBaseValidOrders.length > 0 ? (over25Base.length / allBaseValidOrders.length) * 100 : 0;
+            const over25Target = (!st && !hasSelectedReasons) ? getShortageMonthlyTarget(over25Base, 'over25', null, e || s) : null;
+
+            const over25PctEl = document.getElementById('shortage-over25-percent');
+            if (over25PctEl) over25PctEl.textContent = over25Pct.toFixed(2) + '%';
+            const over25CountsEl = document.getElementById('shortage-over25-counts');
+            if (over25CountsEl) over25CountsEl.textContent = `${over25Shortage.length.toLocaleString()} / ${over25Base.length.toLocaleString()} ออเดอร์`;
+            const over25ShareEl = document.getElementById('shortage-over25-share');
+            if (over25ShareEl) over25ShareEl.textContent = `${over25Share.toFixed(1)}%`;
+            const over25TargetEl = document.getElementById('shortage-over25-target');
+            if (over25TargetEl) over25TargetEl.textContent = over25Target !== null ? `Target: ${over25Target.toFixed(2)}%` : 'Target: -';
+            const over25DiffEl = document.getElementById('shortage-over25-diff');
+            if (over25DiffEl) {
+                if (over25Target !== null) {
+                    const od = over25Pct - over25Target;
+                    over25DiffEl.textContent = `Diff: ${od > 0 ? '+' : ''}${od.toFixed(2)}%`;
+                    over25DiffEl.className = `text-sm font-black ${od > 0 ? 'text-rose-500' : 'text-emerald-500'}`;
+                } else {
+                    over25DiffEl.textContent = 'Diff: -';
+                    over25DiffEl.className = 'text-sm font-black text-slate-400';
+                }
+            }
+            const over25CardEl = document.getElementById('shortage-card-over25');
+            const over25BadgeEl = document.getElementById('shortage-over25-badge');
+            if (over25CardEl && over25BadgeEl) {
+                const isOver25Active = shortageSpecialFilter === 'over25';
+                over25CardEl.classList.toggle('ring-2', isOver25Active);
+                over25CardEl.classList.toggle('ring-purple-500', isOver25Active);
+                over25CardEl.classList.toggle('bg-purple-50/40', isOver25Active);
+                over25BadgeEl.textContent = isOver25Active ? 'กำลังกรองกลุ่มนี้ ✓' : 'คลิกเพื่อกรองทั้งหน้า 🔍';
+                over25BadgeEl.className = isOver25Active
+                    ? 'text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-purple-600 text-white'
+                    : 'text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800';
+            }
+
+            const specialBannerEl = document.getElementById('shortage-special-filter-banner');
+            const specialBannerTextEl = document.getElementById('shortage-special-filter-text');
+            if (specialBannerEl && specialBannerTextEl) {
+                if (shortageSpecialFilter === 'stopped') {
+                    specialBannerEl.classList.remove('hidden');
+                    specialBannerTextEl.textContent = `🛑 กำลังกรองทั้งหน้าเฉพาะ "ออเดอร์จอดเครื่อง" (${stoppedBase.length.toLocaleString()} ออเดอร์) — คิด %ขาดจำนวน และ Target เฉพาะกลุ่มนี้`;
+                } else if (shortageSpecialFilter === 'over25') {
+                    specialBannerEl.classList.remove('hidden');
+                    specialBannerTextEl.textContent = `⏱️ กำลังกรองทั้งหน้าเฉพาะ "ออเดอร์เวลาผลิตเกิน 25 นาที" (${over25Base.length.toLocaleString()} ออเดอร์) — คิด %ขาดจำนวน และ Target เฉพาะกลุ่มนี้`;
+                } else {
+                    specialBannerEl.classList.add('hidden');
+                }
+            }
+
+            const fShortageActive = shortageSpecialFilter === 'stopped'
+                ? fShortageBase.filter(d => cleanStr(d.stopStatus) === 'จอดเครื่อง')
+                : (shortageSpecialFilter === 'over25'
+                    ? fShortageBase.filter(d => d.prodTimeSec > 1500)
+                    : fShortageBase);
+
+            const baseValidOrders = fShortageActive.filter(d => d.status === 'ครบจำนวน' || d.status === 'ขาดจำนวน');
             const totalBaseOrdersCount = baseValidOrders.length; 
 
-            const shortageOrdersList = fShortageBase.filter(d => 
+            const shortageOrdersList = fShortageActive.filter(d => 
                 d.status === 'ขาดจำนวน' &&
                 (!st || cleanStr(d.station) === cleanStr(st)) &&
                 (!hasSelectedReasons || shortageSelectedReasons.has(d.reason))
@@ -3189,18 +3480,71 @@
             const completedOrdersCount = Math.max(0, totalBaseOrdersCount - shortageOrdersCount);
             
             const actualPercent = totalBaseOrdersCount > 0 ? (shortageOrdersCount / totalBaseOrdersCount) * 100 : 0;
+
+            const trendShortage = {};
+            const trendTotal = {};
+            const trendBucketMonths = {};
             
-            const hasTarget = !hasSelectedReasons; 
-            let targetVal = 15.00;
-            if (st) {
-                const cleanSt = cleanStr(st);
-                if (shortageStationTargets[cleanSt] !== undefined) {
-                    targetVal = shortageStationTargets[cleanSt];
-                } else {
-                    targetVal = shortageStationTargets["other"];
+            baseValidOrders.forEach(d => {
+                let k = shortageTrendMode === 'daily' ? d.isoDate : (shortageTrendMode === 'weekly' ? `${d.year}-W${d.weekNum.toString().padStart(2,'0')}` : `${d.year}-${d.month.toString().padStart(2,'0')}`);
+                trendTotal[k] = (trendTotal[k] || 0) + 1;
+                if (d.year && d.month) {
+                    const ym = `${d.year}-${String(d.month).padStart(2, '0')}`;
+                    if (!trendBucketMonths[k]) trendBucketMonths[k] = {};
+                    trendBucketMonths[k][ym] = (trendBucketMonths[k][ym] || 0) + 1;
                 }
-            } else if (hasSelectedCust) {
-                targetVal = 10.00; 
+            });
+            
+            fShortageActive.forEach(d => {
+                if (d.status === 'ขาดจำนวน') {
+                    const matchesStation = !st || cleanStr(d.station) === cleanStr(st);
+                    const matchesReason = !hasSelectedReasons || shortageSelectedReasons.has(d.reason);
+                    if (matchesStation && matchesReason) {
+                        let k = shortageTrendMode === 'daily' ? d.isoDate : (shortageTrendMode === 'weekly' ? `${d.year}-W${d.weekNum.toString().padStart(2,'0')}` : `${d.year}-${d.month.toString().padStart(2,'0')}`);
+                        trendShortage[k] = (trendShortage[k] || 0) + 1;
+                    }
+                }
+            });
+
+            const labs = Object.keys(trendTotal).sort();
+            const actualCounts = labs.map(l => (trendShortage[l] || 0));
+            const actualPercents = labs.map(l => trendTotal[l] > 0 ? (trendShortage[l] || 0) / trendTotal[l] * 100 : 0);
+
+            let hasTarget = false;
+            let targetVal = null;
+            let targetSeries = [];
+
+            if (shortageSpecialFilter === 'stopped') {
+                targetVal = stoppedTarget;
+                hasTarget = targetVal !== null;
+                targetSeries = (!st && !hasSelectedReasons)
+                    ? labs.map(l => getWeightedTargetFromMonthCounts(trendBucketMonths[l] || {}, 'stopped', null))
+                    : [];
+            } else if (shortageSpecialFilter === 'over25') {
+                targetVal = over25Target;
+                hasTarget = targetVal !== null;
+                targetSeries = (!st && !hasSelectedReasons)
+                    ? labs.map(l => getWeightedTargetFromMonthCounts(trendBucketMonths[l] || {}, 'over25', null))
+                    : [];
+            } else {
+                if (hasSelectedReasons) {
+                    hasTarget = false;
+                    targetVal = null;
+                    targetSeries = [];
+                } else if (st) {
+                    const cleanSt = cleanStr(st);
+                    targetVal = shortageStationTargets[cleanSt] !== undefined ? shortageStationTargets[cleanSt] : shortageStationTargets["other"];
+                    hasTarget = true;
+                    targetSeries = labs.map(() => targetVal);
+                } else if (hasSelectedCust) {
+                    targetVal = 10.00;
+                    hasTarget = true;
+                    targetSeries = labs.map(() => 10.00);
+                } else {
+                    targetVal = getShortageMonthlyTarget(baseValidOrders, 'overall', 15.00, e || s);
+                    hasTarget = targetVal !== null;
+                    targetSeries = labs.map(l => getWeightedTargetFromMonthCounts(trendBucketMonths[l] || {}, 'overall', 15.00));
+                }
             }
 
             document.getElementById('shortage-kpi-total').textContent = totalBaseOrdersCount.toLocaleString();
@@ -3220,29 +3564,6 @@
                 diffEl.className = `text-sm font-black text-slate-400`;
             }
 
-            const trendShortage = {};
-            const trendTotal = {};
-            
-            baseValidOrders.forEach(d => {
-                let k = shortageTrendMode === 'daily' ? d.isoDate : (shortageTrendMode === 'weekly' ? `${d.year}-W${d.weekNum.toString().padStart(2,'0')}` : `${d.year}-${d.month.toString().padStart(2,'0')}`);
-                trendTotal[k] = (trendTotal[k] || 0) + 1;
-            });
-            
-            fShortageBase.forEach(d => {
-                if (d.status === 'ขาดจำนวน') {
-                    const matchesStation = !st || cleanStr(d.station) === cleanStr(st);
-                    const matchesReason = !hasSelectedReasons || shortageSelectedReasons.has(d.reason);
-                    if (matchesStation && matchesReason) {
-                        let k = shortageTrendMode === 'daily' ? d.isoDate : (shortageTrendMode === 'weekly' ? `${d.year}-W${d.weekNum.toString().padStart(2,'0')}` : `${d.year}-${d.month.toString().padStart(2,'0')}`);
-                        trendShortage[k] = (trendShortage[k] || 0) + 1;
-                    }
-                }
-            });
-
-            const labs = Object.keys(trendTotal).sort();
-            const actualCounts = labs.map(l => (trendShortage[l] || 0));
-            const actualPercents = labs.map(l => trendTotal[l] > 0 ? (trendShortage[l] || 0) / trendTotal[l] * 100 : 0);
-
             const datasets = [{
                 label: 'Actual % ขาดจำนวน',
                 data: actualPercents,
@@ -3254,14 +3575,20 @@
                 tension: 0.4
             }];
 
-            if (hasTarget) {
+            const nonNullTargets = targetSeries.filter(v => v !== null && v !== undefined);
+            if (nonNullTargets.length > 0) {
+                const allSameTarget = nonNullTargets.every(v => Math.abs(v - nonNullTargets[0]) < 0.001);
+                const targetLabel = allSameTarget
+                    ? `Target (${nonNullTargets[0].toFixed(2)}%)`
+                    : `Target รายเดือน (เฉลี่ย ${(targetVal !== null ? targetVal : nonNullTargets[0]).toFixed(2)}%)`;
                 datasets.push({
-                    label: `Target (${targetVal.toFixed(2)}%)`,
-                    data: labs.map(() => targetVal),
+                    label: targetLabel,
+                    data: targetSeries,
                     borderColor: 'rgba(100, 116, 139, 0.6)',
                     borderWidth: 2,
                     borderDash: [5, 5],
-                    pointRadius: 0,
+                    pointRadius: allSameTarget ? 0 : 2,
+                    spanGaps: false,
                     fill: false,
                     datalabels: { display: false }
                 });
@@ -3291,7 +3618,7 @@
             });
 
             const problemMap = {};
-            fShortageBase.forEach(d => {
+            fShortageActive.forEach(d => {
                 if (d.status === 'ขาดจำนวน' && d.reason && d.reason !== 'ครบจำนวน') {
                     const matchesStation = !st || cleanStr(d.station) === cleanStr(st);
                     const matchesReason = !hasSelectedReasons || shortageSelectedReasons.has(d.reason);
@@ -3338,7 +3665,7 @@
             });
 
             const customerShortageMap = {};
-            fShortageBase.forEach(d => {
+            fShortageActive.forEach(d => {
                 if (d.status === 'ขาดจำนวน' && d.customer) {
                     const matchesStation = !st || cleanStr(d.station) === cleanStr(st);
                     const matchesReason = !hasSelectedReasons || shortageSelectedReasons.has(d.reason);
@@ -3535,7 +3862,7 @@
             });
 
             const shortageStationMap = {};
-            fShortageBase.forEach(d => {
+            fShortageActive.forEach(d => {
                 if (d.status === 'ขาดจำนวน' && d.station) {
                     const matchesStation = !st || cleanStr(d.station) === cleanStr(st);
                     const matchesReason = !hasSelectedReasons || shortageSelectedReasons.has(d.reason);
@@ -3632,7 +3959,7 @@
             let totalCloseSheets = 0;
             let totalCloseValue = 0;
 
-            fShortageBase.forEach(d => {
+            fShortageActive.forEach(d => {
                 const rate = d.repairRate || 0;
                 const currentRepairWork = d.repairWork ? d.repairWork.trim() : '';
 
@@ -3678,7 +4005,7 @@
                 stationShortagePerf[stName] = { shortageCount: 0, totalCount: 0, ops: new Set() };
             });
 
-            fShortageBase.forEach(d => {
+            fShortageActive.forEach(d => {
                 const cleanSt = cleanStr(d.station);
                 const matchedSt = shortageStations.find(s => cleanStr(s) === cleanSt);
                 if (matchedSt) {
@@ -3793,8 +4120,9 @@
                             </span>
                         </td>
                         <td class="p-5 font-medium text-slate-600">
-                            ${d.stopStatus || '-'}<br>
-                            <span class="text-[10px] text-slate-400 font-bold uppercase block">${d.orderPattern || '-'}</span>
+                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${cleanStr(d.stopStatus) === 'จอดเครื่อง' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-600'}">${d.stopStatus || '-'}</span>
+                            <span class="inline-block ml-1 px-2 py-0.5 rounded text-[10px] font-bold ${d.prodTimeSec > 1500 ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-slate-50 text-slate-500'}">เวลาผลิต: ${(d.prodTimeSec / 60).toFixed(1)} นาที</span>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase block mt-1">${d.orderPattern || '-'}</span>
                             <span class="inline-block mt-1 px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded text-[9px] font-bold uppercase">
                                 Repair Work: ${d.repairWork || '-'}
                             </span>
